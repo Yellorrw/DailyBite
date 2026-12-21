@@ -1,4 +1,4 @@
-// Каталог: магазины, техника, блюда, тарифы. Цены продуктов примерные.
+// Каталог «Ежедневного куска»: магазины, техника, блюда, тарифы. Цены продуктов примерные.
 'use strict';
 const STORES=[
  ['p5','Пятёрочка',1,'#d7262b'],['magnit','Магнит',.97,'#e3001b'],['lenta','Лента',.95,'#163e8c'],['auchan','Ашан',.93,'#e2001a'],
@@ -26,11 +26,47 @@ const D=[
 ['draniki','Драники со сметаной','m',['stove','airfryer'],30,['#d9a35b','#f4f1ea','#5aa34a'],[['Картофель',250,15],['Яйца',1,12,'шт'],['Мука',20,2],['Сметана',40,10],['Лук',30,2]],['Натрите картофель и лук, отожмите сок.','Добавьте яйцо, муку и соль.','Жарьте по 4 минуты с каждой стороны или 15 минут в аэрогриле.']],
 ['flotski','Макароны по-флотски','m',['stove'],25,['#f3cf7a','#7a4a2b','#5aa34a'],[['Макароны',100,12],['Фарш говяжий',100,60],['Лук',50,4],['Масло подсолнечное',10,2]],['Сварите макароны.','Обжарьте лук и фарш 10 минут.','Смешайте и прогрейте вместе 2 минуты.']],
 ['ragout','Овощное рагу','m',['stove','multi','oven'],40,['#e8742c','#5aa34a','#f2c14e'],[['Кабачки',150,22],['Картофель',150,9],['Морковь',60,4],['Перец болгарский',80,20],['Лук',40,3]],['Нарежьте овощи кубиками.','Обжарьте лук и морковь, добавьте остальное.','Тушите под крышкой 25 минут.']],
-['shawarma','Домашняя шаурма','m',['stove','airfryer'],25,['#e6c27a','#5aa34a','#e2412c'],[['Лаваш',80,16],['Куриное филе',150,68],['Капуста',80,4],['Огурцы',60,12],['Сметана',30,8]],['Обжарьте курицу полосками со специями.','Нашинкуйте капусту и огурцы, смешайте сметану с чесноком.','Заверните всё в лаваш и подрумяньте 2 минуты.']]
+['shawarma','Домашняя шаурма','m',['stove','airfryer'],25,['#e6c27a','#5aa34a','#e2412c'],[['Лаваш',80,16],['Куриное филе',150,68],['Капуста',80,4],['Огурцы',60,12],['Сметана',30,8]],['Обжарьте курицу полосками со специями.','Нашинкуйте капусту и огурцы, смешайте сметану с чесноком.','Заверните всё в лаваш и подрумяньте 2 минуты.']],
+['oatwater','Овсянка на воде с яблоком и корицей','b',['stove','micro'],10,['#e9d3a6','#c9442f','#8a5a3b'],[['Овсяные хлопья',60,8],['Яблоки',100,15],['Корица',2,3],['Сахар',10,1]],['Залейте хлопья водой 1 к 2 и варите 5 минут или греете в микроволновке 3 минуты.','Натрите или нарежьте яблоко.','Смешайте, посыпьте корицей и сахаром.']],
+['buckwheat','Гречка с грибами и луком','b',['stove','multi'],25,['#8a5a3b','#f0c48a','#5aa34a'],[['Гречка',70,9],['Шампиньоны',80,24],['Лук',40,3],['Масло подсолнечное',10,2]],['Сварите гречку: 1 часть крупы на 2 части воды, 15 минут.','Обжарьте лук и грибы 8 минут.','Смешайте с гречкой и посолите.']],
+['potatoes','Картошка по-деревенски с салатом','m',['oven','airfryer'],40,['#e0a640','#5aa34a','#e2412c'],[['Картофель',300,18],['Масло подсолнечное',15,3],['Специи',3,3],['Огурцы',80,16],['Помидоры',80,20]],['Нарежьте картофель дольками, смешайте с маслом и специями.','Запекайте 35 минут при 200° или 25 минут в аэрогриле.','Нарежьте огурцы и помидоры на салат.']],
+['beans','Фасоль в томате с рисом','m',['stove','multi'],30,['#9c3b22','#f3e1a8','#5aa34a'],[['Фасоль консервированная',200,45],['Рис',70,9],['Томатная паста',20,6],['Лук',40,3]],['Сварите рис.','Обжарьте лук с томатной пастой, добавьте фасоль и 100 мл воды.','Тушите 10 минут и подавайте с рисом.']]
 ].map(([id,name,meal,eq,time,col,ing,steps])=>({id,name,meal,eq,time,col,ing,steps,cost:ing.reduce((s,i)=>s+i[2],0)}));
 const PLANS=[['w','Неделя',49,'неделя'],['m','Месяц',179,'месяц'],['q','3 месяца',449,'3 месяца',3],['h','6 месяцев',799,'6 месяцев',6],['y','Год',1399,'год',12]];
 const PHOTOS={"oats": {"a": "Bajinra", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Fruit_and_Honey_French_Oatmeal_2.jpg"}, "syrniki": {"a": "Yurii-mr", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Fest_Opischmya_13.jpg"}, "omelet": {"a": "János Korom Dr. >17 Million views from Wien, Austria", "l": "CC BY-SA 2.0", "u": "https://commons.wikimedia.org/wiki/File:2005_05_13_Karlovy_Vary_009_(51067539473).jpg"}, "toast": {"a": "jules", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:Cheese_on_toast-11.jpg"}, "smoothie": {"a": "Brenda Godinez cravethebenefits", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Acai_Smoothie_Bowls_(Unsplash).jpg"}, "grechka": {"a": "Msgevans00", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:Chernogolovka_Military-Technical_Museum_2019.09.12_48.jpg"}, "chickenpot": {"a": "Juan Emilio Prades Bel", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:%22Pollo_al_ast%22_y_%22patatas_al_ast%22,_cocinado_en_asador_rotatorio_(Espa%C3%B1a).jpg"}, "plov": {"a": "naotakem", "l": "CC BY 2.0", "u": "https://commons.wikimedia.org/wiki/File:%22Pilaf%22_of_brown_rice,_quinoa,_and_vegetables,_grilled_chicken_thigh_meat,_and_saut%C3%A9ed_broccoli_sprouts_%E9%95%B7%E7%B2%92%E7%8E%84%E7%B1%B3%E3%81%A8%E3%82%AD%E3%83%8C%E3%82%A2%E3%81%AE%E3%83%94%E3%83%A9%E3%83%95%E3%82%82%E3%81%A9%E3%81%8D%E3%80%81%E9%B6%8F%E3%83%A2%E3%83%A2%E3%81%AE%E3%82%B0%E3%83%AA%E3%83%AB%E3%80%81%E8%8A%BD%E3%82%AD%E3%83%A3%E3%83%99%E3%83%84%E3%81%AE%E3%82%BD%E3%83%86%E3%83%BC.jpg"}, "borsch": {"a": "Кулинар1952", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:%22Borshch%22.JPG"}, "cutlets": {"a": "Kagor", "l": "CC BY-SA 3.0", "u": "https://commons.wikimedia.org/wiki/File:Kotleta_013.jpg"}, "friedrice": {"a": "Peachyeung316", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:A_Golden_fried_rice_at_Lunchbox.jpg"}, "lentil": {"a": "Mx. Granger", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Amy%27s_lentil_vegetable_soup.jpg"}, "fish": {"a": "Marsilar", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:02026_0416_Homemade_fish.jpg"}, "meatballs": {"a": "Horacio Cambeiro", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Alb%C3%B3ndigas_con_pur%C3%A9_de_papas_(plato).jpg"}, "draniki": {"a": "Tess Mattew", "l": "CC BY 4.0", "u": "https://commons.wikimedia.org/wiki/File:2024.04.18_Draniki_in_Restaurant_Tsna_in_Hancavi%C4%8Dy_Brest_Region_Belarus.jpg"}, "flotski": {"a": "Miansari66", "l": "CC0", "u": "https://commons.wikimedia.org/wiki/File:Beef_Keema_with_Elbow_Macaroni.jpg"}, "ragout": {"a": "André Loconte", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:20170329_ratatouille-debut-cuisson.jpg"}, "shawarma": {"a": "Emnamizouni", "l": "CC BY-SA 4.0", "u": "https://commons.wikimedia.org/wiki/File:Arabic_Shawarma.jpg"}};
+
+// Категории продуктов для запретов и цели «Пост»
+const CAT={
+  meat:['Куриное филе','Куриные бёдра','Фарш говяжий','Фарш куриный','Фарш свино-говяжий','Говядина','Колбаса'],
+  fish:['Минтай филе'],
+  dairy:['Молоко','Творог 5%','Сметана','Сыр','Йогурт'],
+  egg:['Яйца'],
+  gluten:['Мука','Батон','Лаваш','Спагетти','Макароны','Манка','Овсяные хлопья','Соевый соус'],
+  mushroom:['Шампиньоны'],
+  tomato:['Помидоры','Томаты в собственном соку','Томатная паста'],
+  onion:['Лук','Чеснок'],
+  sweet:['Мёд','Сахар'],
+  soy:['Соевый соус'],
+  citrus:['Лимон'],
+  berries:['Замороженные ягоды']
+};
+// Что можно исключить на шаге «Не ем»
+const BANS=[['meat','Мясо и птица'],['fish','Рыба'],['dairy','Молочное'],['egg','Яйца'],['gluten','Глютен'],['mushroom','Грибы'],
+  ['tomato','Помидоры'],['onion','Лук и чеснок'],['sweet','Мёд и сахар'],['soy','Соя'],['citrus','Цитрусы'],['berries','Ягоды']];
+const GOALS=[
+  ['tasty','Вкусно и недорого','Без ограничений, главное уложиться в бюджет'],
+  ['sport','Спортивное питание','Больше белка: мясо, рыба, творог, яйца, бобовые'],
+  ['healthy','Правильное питание','Меньше жареного и мучного, больше овощей'],
+  ['fast','Пост','Без мяса, рыбы, молочного и яиц']
+];
+const FAST_BAN=['meat','fish','dairy','egg'];
+const PROTEIN=new Set(['omelet','syrniki','casserole','grechka','bolognese','chickenpot','plov','borsch','cutlets','fish','meatballs','flotski','shawarma','lentil','beans']);
+const HEAVY=new Set(['syrniki','toast','lavash','draniki','flotski','shawarma','cutlets']);
+for(const d of D){
+  d.cats=Object.keys(CAT).filter(c=>d.ing.some(i=>CAT[c].includes(i[0])));
+  d.protein=PROTEIN.has(d.id);d.heavy=HEAVY.has(d.id);
+}
 const DM=Object.fromEntries(D.map(d=>[d.id,d]));
 // Длительность тарифов для SQL interval
 const PLAN_INTERVAL={w:'7 days',m:'1 month',q:'3 months',h:'6 months',y:'12 months'};
-module.exports={STORES,EQUIP,D,DM,PLANS,PHOTOS,PLAN_INTERVAL};
+module.exports={STORES,EQUIP,D,DM,PLANS,PHOTOS,PLAN_INTERVAL,CAT,BANS,GOALS,FAST_BAN};

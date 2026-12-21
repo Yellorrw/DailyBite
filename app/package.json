@@ -1,8 +1,8 @@
 {
-  "name": "sytno",
+  "name": "dailybite",
   "version": "1.0.0",
   "private": true,
-  "description": "Сытно: меню на неделю под бюджет, вкусы и кухонную технику",
+  "description": "Ежедневный кусок: меню на неделю под бюджет, вкусы и кухонную технику",
   "main": "src/server.js",
   "scripts": {
     "start": "node src/server.js"

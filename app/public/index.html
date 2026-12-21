@@ -3,277 +3,401 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Сытно</title>
+<title>Ежедневный кусок</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Rubik:wght@600;800&family=Manrope:wght@400;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
+/* Дизайн по правилам unslop (Damir Sokolovsky, github.com/heydamir/unslop, CC BY 4.0) */
 :root{color-scheme:light dark;
---bg:light-dark(#e5432b,#2a110c);--card:light-dark(#fff,#1d1513);--ink:light-dark(#1f1512,#f6ece6);--mute:light-dark(#6f625c,#bcaaa2);
---line:light-dark(#eee3dc,#3a2a25);--soft:light-dark(#fbf3ee,#271c19);--red:#e5432b;--basil:light-dark(#2f8a45,#5cc274);--sun:#ffc93c;--on-bg:light-dark(#fff,#f6ece6)}
+--bg:light-dark(#f7f4ee,#161513);--card:light-dark(#ffffff,#1c1a18);--raised:light-dark(#efe9df,#262421);
+--ink:light-dark(#1f1b16,#efe9de);--ink2:light-dark(#5e554a,#aaa398);--mute:light-dark(#7b7266,#8a847a);
+--line:light-dark(rgba(31,27,22,.08),rgba(239,233,222,.08));--line2:light-dark(rgba(31,27,22,.14),rgba(239,233,222,.14));
+--acc:#c2410c;--acc-ink:light-dark(#b13b0b,#f08a5d);--acc-soft:light-dark(#fbeee6,#2e1f17);
+--pos:light-dark(#16a34a,#4cc38a);--paper:light-dark(#fffdf8,#201e1b);
+--ease:cubic-bezier(.22,1,.36,1);--mono:'JetBrains Mono',ui-monospace,monospace}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Manrope,system-ui,sans-serif;overflow-x:clip}
-h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.05;margin:0}
-h1{font-size:clamp(28px,4.4vw,44px);font-weight:800}
-h2{font-size:clamp(22px,3vw,30px);font-weight:800}
-h3{font-size:18px;font-weight:600}
-p{margin:.4em 0}
+html,body{min-height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 15px/1.5 Manrope,system-ui,sans-serif;overflow-x:clip;-webkit-font-smoothing:antialiased}
+h1,h2,h3{margin:0;font-weight:500}
+h1{font-size:clamp(26px,3.4vw,34px);line-height:1.15}
+h2{font-size:22px;line-height:1.2}
+h3{font-size:16px;font-weight:600}
+p{margin:0}
 button{font:inherit;color:inherit;cursor:pointer}
-button:focus-visible,input:focus-visible,label:focus-within{outline:3px solid var(--sun);outline-offset:2px}
-.top{display:flex;align-items:center;gap:16px;padding:14px max(4vw,16px);color:var(--on-bg)}
-.logo{font:800 24px Rubik,sans-serif;display:flex;align-items:center;gap:8px}
-.logo svg{width:32px;height:32px}
-.steps{display:flex;gap:6px;margin-left:auto;flex-wrap:wrap}
-.steps i{width:28px;height:6px;border-radius:3px;background:rgba(255,255,255,.35)}
-.steps i.on{background:#fff}
-main{display:grid;grid-template-columns:minmax(0,1fr);gap:20px;max-width:1240px;margin:0 auto;padding:0 max(4vw,16px) 40px}
-@media(min-width:960px){main{grid-template-columns:minmax(0,1fr) 320px}}
-.panel{background:var(--card);border-radius:28px;padding:clamp(20px,3.5vw,40px);box-shadow:0 20px 50px rgba(60,10,0,.25)}
-.side{color:var(--on-bg);align-self:start}
-.side h3{margin-bottom:10px}
-.side dl{margin:0;display:grid;gap:12px}
-.side dt{font-size:14px;opacity:.8}.side dd{margin:0;font-weight:700}
-.lead{color:var(--mute);margin:8px 0 22px;max-width:60ch}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
-.opt{display:flex;align-items:center;gap:10px;min-height:56px;padding:10px 14px;border:2px solid var(--line);border-radius:16px;background:var(--soft);font-weight:700;text-align:left;cursor:pointer}
+:focus-visible{outline:2px solid var(--acc);outline-offset:2px}
+svg.i{width:18px;height:18px;flex:none;fill:none;stroke:currentColor;stroke-width:1.5;stroke-linecap:round;stroke-linejoin:round}
+.num{font-variant-numeric:tabular-nums}
+
+/* шапка */
+.top{display:flex;align-items:center;gap:16px;height:64px;padding:0 max(32px,env(safe-area-inset-left));max-width:1264px;margin:0 auto}
+.logo{display:flex;align-items:center;gap:10px;font-size:17px;font-weight:600}
+.logo svg{width:28px;height:28px}
+.acct{margin-left:auto;display:flex;align-items:center;gap:12px;font-size:14px;color:var(--ink2)}
+.link{border:0;background:none;padding:8px 4px;color:var(--ink);font-weight:500}
+.link:hover{color:var(--acc-ink)}
+.prog{max-width:1264px;margin:0 auto;padding:0 32px 16px;display:flex;align-items:center;gap:16px}
+.prog span{font-size:13px;color:var(--mute);white-space:nowrap}
+.bar{flex:1;display:grid;grid-auto-flow:column;gap:4px}
+.bar i{height:4px;border-radius:2px;background:var(--line2)}
+.bar i.on{background:var(--acc)}
+
+main{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;max-width:1264px;margin:0 auto;padding:0 32px 64px}
+@media(min-width:980px){main{grid-template-columns:minmax(0,1fr) 300px}}
+@media(max-width:600px){.top,.prog,main{padding-left:16px;padding-right:16px}}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:clamp(20px,3vw,32px);box-shadow:0 1px 2px rgba(0,0,0,.04)}
+.lead{color:var(--ink2);margin:8px 0 24px;max-width:36rem;font-size:16px}
+
+/* енот */
+.side{display:grid;gap:16px;align-content:start}
+.coon{display:grid;grid-template-columns:96px minmax(0,1fr);gap:12px;align-items:end}
+.coon svg{width:96px;height:96px}
+.say{position:relative;background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px 14px;font-size:14px;color:var(--ink2);margin-bottom:28px}
+.say::before{content:"";position:absolute;left:-7px;bottom:16px;width:12px;height:12px;background:var(--card);border-left:1px solid var(--line);border-bottom:1px solid var(--line);transform:rotate(45deg)}
+.say b{display:block;color:var(--ink);font-weight:600;margin-bottom:2px}
+@media(max-width:979px){.side{order:-1}.summary{display:none}.coon{grid-template-columns:64px minmax(0,1fr)}.coon svg{width:64px;height:64px}.say{margin-bottom:12px}}
+.summary{border-top:1px solid var(--line);padding-top:16px}
+.summary h3{font-size:14px;margin-bottom:12px}
+.summary dl{margin:0;display:grid;gap:12px}
+.summary dt{font-size:13px;color:var(--mute)}.summary dd{margin:0;font-size:14px}
+
+/* варианты */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(180px,1fr));gap:8px}
+.list{display:grid;gap:8px}
+.opt{position:relative;display:flex;align-items:center;gap:12px;min-height:48px;padding:12px 14px;border:1px solid var(--line2);border-radius:10px;background:var(--card);cursor:pointer;transition:border-color .15s var(--ease),background-color .15s var(--ease)}
+.opt:hover{background:var(--raised)}
 .opt input{position:absolute;opacity:0;pointer-events:none}
-.opt .dot{flex:none;width:34px;height:34px;border-radius:10px;display:grid;place-items:center;color:#fff;font:800 15px Rubik,sans-serif}
-.opt small{display:block;font-weight:400;color:var(--mute);font-size:13px}
-.opt.on{border-color:var(--red);background:light-dark(#fff0ec,#3a1a14)}
-.bar{display:flex;gap:10px;align-items:center;justify-content:space-between;margin-top:26px;flex-wrap:wrap}
-.btn{min-height:50px;padding:0 26px;border-radius:999px;border:0;background:var(--red);color:#fff;font-weight:700;font-size:16px}
-.btn:disabled{opacity:.4;cursor:not-allowed}
-.btn.ghost{background:transparent;color:var(--ink);border:2px solid var(--line)}
-.hint{color:var(--mute);font-size:14px}
-/* swipe */
-.deck{position:relative;height:min(470px,68vh);max-width:380px;margin:0 auto;touch-action:pan-y}
-.card{position:absolute;inset:0;background:var(--card);border:2px solid var(--line);border-radius:26px;overflow:hidden;display:flex;flex-direction:column;user-select:none;transition:transform .3s}
+.opt .box{flex:none;width:20px;height:20px;border:1.5px solid var(--line2);border-radius:6px;display:grid;place-items:center;color:#fff}
+.opt .box svg{width:14px;height:14px;opacity:0}
+.opt.radio .box{border-radius:50%}
+.opt.on{border-color:var(--acc);background:var(--acc-soft)}
+.opt.on .box{background:var(--acc);border-color:var(--acc)}.opt.on .box svg{opacity:1}
+.opt .dot{width:8px;height:8px;border-radius:50%;flex:none;margin-left:auto}
+.opt small{display:block;color:var(--ink2);font-size:13px;margin-top:2px}
+.opt strong{font-weight:500}
+.field{display:block;width:100%;max-width:420px;height:48px;padding:0 14px;border-radius:10px;border:1px solid var(--line2);background:var(--card);color:var(--ink);font:500 16px Manrope,sans-serif}
+label.lbl{display:block;font-size:14px;color:var(--ink2);margin:20px 0 8px}
+
+.acts{display:flex;gap:12px;align-items:center;justify-content:space-between;margin-top:32px;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;height:48px;padding:0 20px;border-radius:10px;border:1px solid transparent;background:var(--acc);color:#fff;font-weight:500;font-size:15px;transition:background-color .15s var(--ease),transform .12s var(--ease)}
+.btn:hover{background:#a8380a}.btn:active{transform:scale(.98)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.sec{background:var(--card);border-color:var(--line2);color:var(--ink)}
+.btn.sec:hover{background:var(--raised)}
+.hint{color:var(--mute);font-size:13px}
+.err{color:#dc2626;font-size:14px;min-height:20px;margin-top:8px}
+
+/* карточки блюд */
+.deck{position:relative;height:min(460px,64vh);max-width:360px;margin:0 auto;touch-action:pan-y}
+.card{position:absolute;inset:0;background:var(--card);border:1px solid var(--line2);border-radius:16px;overflow:hidden;display:flex;flex-direction:column;user-select:none;transition:transform .3s var(--ease);box-shadow:0 8px 24px rgba(0,0,0,.06)}
 .card.drag{transition:none}
-.card .pic{flex:1;display:grid;place-items:center;background:var(--sun);position:relative}
-.card .pic svg{width:72%;max-height:92%}
+.card .pic{flex:1;position:relative;display:grid;place-items:center;background:var(--raised)}
 .card .pic img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;pointer-events:none}
-.cred{position:absolute;left:0;right:0;bottom:0;padding:14px 10px 4px;font-size:11px;line-height:1.3;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.55));text-align:right}
+.card .pic svg{width:70%;max-height:90%}
+.card .info{padding:16px}
+.meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--ink2);font-size:13px;margin-top:4px}
+.cred{position:absolute;left:0;right:0;bottom:0;padding:16px 12px 6px;font-size:11px;line-height:1.3;color:#fff;background:linear-gradient(transparent,rgba(0,0,0,.5));text-align:right}
 .cred a{color:#fff}
-.th{flex:none;width:44px;height:44px;border-radius:50%;object-fit:cover}
-.hero{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:18px}
-.card .info{padding:16px 18px}
-.card .meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--mute);font-size:14px}
-.stamp{position:absolute;top:18px;padding:4px 12px;border:3px solid;border-radius:10px;font:800 22px Rubik,sans-serif;opacity:0;transform:rotate(-12deg)}
-.stamp.yes{left:16px;color:var(--basil)}.stamp.no{right:16px;color:var(--red);transform:rotate(12deg)}
-.acts{display:flex;justify-content:center;gap:14px;margin-top:18px;flex-wrap:wrap}
-.round{min-width:56px;height:56px;padding:0 20px;border-radius:999px;border:2px solid var(--line);background:var(--card);font-weight:700;display:flex;align-items:center;gap:8px}
-.round svg{width:22px;height:22px}
-.round.no{color:var(--red)}.round.yes{color:#fff;background:var(--basil);border-color:var(--basil)}
-.done{display:grid;place-items:center;text-align:center;height:100%;border:2px dashed var(--line);border-radius:26px;padding:20px}
-/* budget */
-.big{font:800 clamp(44px,8vw,72px) Rubik,sans-serif;color:var(--red);line-height:1}
-input[type=range]{width:100%;height:44px;accent-color:var(--red)}
-.presets{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 18px}
-.chip{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid var(--line);background:var(--soft);font-weight:600}
-.chip.on{border-color:var(--red);color:var(--red)}
-.ppl{display:flex;align-items:center;gap:12px;margin-top:12px}
-.ppl b{font:800 28px Rubik,sans-serif;min-width:1.5em;text-align:center}
-.ppl button{width:44px;height:44px;border-radius:50%;border:2px solid var(--line);background:var(--soft);font-size:22px}
-/* paywall */
-.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(118px,1fr));gap:10px;margin:18px 0}
-.plan{position:relative;border:2px solid var(--line);border-radius:18px;padding:16px 14px;background:var(--soft);text-align:left}
-.plan.on{border-color:var(--red);background:light-dark(#fff0ec,#3a1a14)}
-.plan .p{font:800 26px Rubik,sans-serif;margin-top:6px}
-.plan .m{font-size:14px;color:var(--mute)}
-.tag{position:absolute;top:-11px;right:10px;background:var(--sun);color:#1f1512;font-size:13px;font-weight:700;padding:2px 10px;border-radius:999px}
-.perks{display:grid;gap:6px;padding:0;margin:0;list-style:none}
-.perks li{padding-left:28px;position:relative}
-.perks li::before{content:"";position:absolute;left:4px;top:7px;width:14px;height:8px;border-left:3px solid var(--basil);border-bottom:3px solid var(--basil);transform:rotate(-45deg)}
-.preview{position:relative;margin-top:18px}
-.preview .blur{filter:blur(6px);pointer-events:none;user-select:none}
-/* result */
-.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px;margin:18px 0}
-.stat{background:var(--soft);border-radius:18px;padding:14px 16px}
-.stat b{display:block;font:800 30px Rubik,sans-serif}
-.meter{height:12px;border-radius:6px;background:var(--line);overflow:hidden;margin-top:8px}
-.meter i{display:block;height:100%;background:var(--basil)}
-.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(200px,1fr));gap:10px;margin-top:12px}
-.day{border:2px solid var(--line);border-radius:18px;padding:12px}
-.day h3{margin-bottom:6px}
-.meal{display:flex;gap:10px;align-items:center;width:100%;padding:6px;border:0;background:none;border-radius:12px;text-align:left;min-height:52px}
-.meal:hover{background:var(--soft)}
-.meal svg{flex:none;width:40px;height:40px}
-.meal small{display:block;color:var(--mute);font-size:13px}
-.sec{margin-top:30px}
-.rows{display:grid;gap:8px;margin-top:12px}
-.row{display:grid;grid-template-columns:120px minmax(0,1fr) 80px;gap:10px;align-items:center;font-size:15px}
-.row .t{height:26px;border-radius:8px;background:var(--line);overflow:hidden}
-.row .t i{display:block;height:100%;background:var(--red)}
-.row.best .t i{background:var(--basil)}
-.row span:last-child{text-align:right;font-weight:700}
-.shop{columns:2 240px;gap:24px;margin-top:12px}
-.shop label{display:flex;gap:10px;align-items:center;break-inside:avoid;min-height:40px;border-bottom:1px solid var(--line)}
-.shop input{width:20px;height:20px;accent-color:var(--basil)}
-.shop span{flex:1}.shop em{font-style:normal;color:var(--mute);font-size:14px}
-.shop label:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
-.warn{background:light-dark(#fff4d6,#3a2d10);border-radius:14px;padding:12px 14px;margin-top:12px}
-.note{font-size:13px;color:var(--mute);margin-top:10px}
-.acct{display:flex;gap:10px;align-items:center;font-size:14px}
-.acct button{min-height:36px;padding:0 14px;border-radius:999px;border:2px solid rgba(255,255,255,.6);background:transparent;color:#fff;font-weight:600}
-.field{display:block;width:100%;max-width:360px;min-height:52px;padding:0 16px;border-radius:14px;border:2px solid var(--line);background:var(--soft);color:var(--ink);font:600 18px Manrope,sans-serif;margin:6px 0 12px}
-.err{color:var(--red);font-weight:600;min-height:1.5em}
-/* modal */
-.modal{position:fixed;inset:0;background:rgba(20,8,5,.6);display:grid;place-items:center;padding:16px;z-index:9}
+.stamp{position:absolute;top:16px;padding:4px 10px;border:2px solid;border-radius:6px;font-weight:600;font-size:18px;opacity:0;background:var(--card)}
+.stamp.yes{left:16px;color:var(--pos)}.stamp.no{right:16px;color:#dc2626}
+.vote{display:flex;justify-content:center;gap:12px;margin-top:20px}
+.vote .btn{flex:1;max-width:140px;padding:0 12px}
+.empty{display:grid;place-items:center;text-align:center;height:100%;border:1px dashed var(--line2);border-radius:16px;padding:24px}
+
+/* бюджет */
+.big{font:500 clamp(40px,7vw,56px)/1 Manrope,sans-serif;font-variant-numeric:tabular-nums;letter-spacing:-.02em}
+input[type=range]{width:100%;max-width:520px;height:44px;accent-color:var(--acc);display:block}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0 8px}
+.chip{height:36px;padding:0 12px;border-radius:8px;border:1px solid var(--line2);background:var(--card);font-size:14px}
+.chip.on{border-color:var(--acc);color:var(--acc-ink);background:var(--acc-soft)}
+.step{display:inline-flex;align-items:center;border:1px solid var(--line2);border-radius:10px;overflow:hidden}
+.step button{width:44px;height:44px;border:0;background:var(--card);font-size:20px}
+.step button:hover{background:var(--raised)}
+.step b{min-width:44px;text-align:center;font:500 18px Manrope,sans-serif;font-variant-numeric:tabular-nums}
+
+/* подписка */
+.plans{display:grid;grid-template-columns:repeat(auto-fit,minmax(112px,1fr));gap:8px;margin:24px 0 20px}
+.plan{text-align:left;border:1px solid var(--line2);border-radius:12px;padding:14px;background:var(--card);transition:border-color .15s var(--ease),background-color .15s var(--ease)}
+.plan:hover{background:var(--raised)}
+.plan.on{border-color:var(--acc);background:var(--acc-soft)}
+.plan .p{font:500 22px Manrope,sans-serif;font-variant-numeric:tabular-nums;margin:6px 0 2px}
+.plan .m{font-size:13px;color:var(--ink2)}
+.plan .t{font-size:12px;color:var(--acc-ink);height:16px;white-space:nowrap}
+.perks{display:grid;gap:8px;padding:0;margin:0;list-style:none;color:var(--ink2)}
+.perks li{display:flex;gap:10px;align-items:center}
+.perks svg{color:var(--pos)}
+
+/* меню */
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:8px;margin:24px 0}
+.stat{border:1px solid var(--line);border-radius:12px;padding:16px;background:var(--card)}
+.stat span{font-size:13px;color:var(--ink2)}
+.stat b{display:block;font:500 28px/1.1 Manrope,sans-serif;font-variant-numeric:tabular-nums;margin:8px 0 4px}
+.stat small{font-size:13px;color:var(--mute)}
+.stat b.pos{color:var(--pos)}
+.tools{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.week{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:8px}
+.day{border:1px solid var(--line);border-radius:12px;padding:12px}
+.day h3{font-size:14px;margin:0 4px 8px}
+.meal{display:flex;gap:10px;align-items:center;width:100%;padding:6px;border:0;background:none;border-radius:8px;text-align:left;min-height:52px;transition:background-color .15s var(--ease)}
+.meal:hover{background:var(--raised)}
+.meal svg,.meal .th{flex:none;width:40px;height:40px}
+.th{border-radius:8px;object-fit:cover}
+.meal span{font-size:14px}
+.meal small{display:block;color:var(--mute);font-size:12px}
+.two{display:grid;grid-template-columns:minmax(0,1fr);gap:24px;margin-top:32px;align-items:start}
+@media(min-width:760px){.two{grid-template-columns:minmax(0,3fr) minmax(0,2fr)}}
+
+/* чек: главный «момент» экрана */
+.rcpt{position:relative;background:var(--paper);border:1px solid var(--line);border-bottom:0;border-radius:12px 12px 0 0;padding:20px 20px 24px;font:400 13px/1.5 var(--mono);box-shadow:0 8px 24px rgba(0,0,0,.06)}
+.rcpt::after{content:"";position:absolute;left:-1px;right:-1px;bottom:-10px;height:10px;background:linear-gradient(135deg,var(--paper) 50%,transparent 50%) 0 0/12px 10px repeat-x,linear-gradient(225deg,var(--paper) 50%,transparent 50%) 0 0/12px 10px repeat-x}
+.rcpt h3{font:600 15px Manrope,sans-serif;text-align:center}
+.rcpt .sub{text-align:center;color:var(--mute);margin-bottom:12px}
+.rcpt hr{border:0;border-top:1px dashed var(--line2);margin:12px 0}
+.rcpt label{display:grid;grid-template-columns:20px minmax(0,1fr) auto;gap:8px;align-items:baseline;padding:4px 0;cursor:pointer}
+.rcpt input{width:16px;height:16px;margin:0;accent-color:var(--pos);transform:translateY(2px)}
+.rcpt label em{font-style:normal;color:var(--mute)}
+.rcpt label:has(input:checked) span{text-decoration:line-through;color:var(--mute)}
+.rcpt .tot{display:flex;justify-content:space-between;font-size:15px;font-weight:500}
+.rcpt .row2{display:flex;justify-content:space-between;color:var(--ink2)}
+.rows{display:grid;gap:12px;margin-top:12px}
+.srow{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:4px 12px;font-size:14px}
+.srow .t{grid-column:1/-1;height:6px;border-radius:3px;background:var(--line)}
+.srow .t i{display:block;height:100%;border-radius:3px;background:var(--line2)}
+.srow.best .t i{background:var(--acc)}
+.srow b{font-weight:500;font-variant-numeric:tabular-nums}
+.warn{border:1px solid var(--line2);background:var(--raised);border-radius:10px;padding:12px 14px;margin-bottom:16px;font-size:14px}
+.note{font-size:13px;color:var(--mute);margin-top:12px}
+
+.modal{position:fixed;inset:0;background:rgba(22,21,19,.5);display:grid;place-items:center;padding:16px;z-index:9}
 .modal[hidden]{display:none}
-.box{background:var(--card);border-radius:24px;max-width:520px;width:100%;max-height:90%;overflow:auto;padding:24px}
-.box ol{padding-left:22px}
-@media(prefers-reduced-motion:reduce){.card{transition:none}}
-@media(max-width:600px){.row{grid-template-columns:90px minmax(0,1fr) 70px}}
+.box{background:var(--card);border-radius:16px;max-width:520px;width:100%;max-height:90%;overflow:auto;padding:24px}
+.box ol,.box ul{padding-left:20px;color:var(--ink2)}
+.hero{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
 </style>
 </head>
 <body>
 <header class="top">
-  <div class="logo"><svg viewBox="0 0 32 32" aria-hidden="true"><circle cx="16" cy="17" r="13" fill="#fff"/><circle cx="16" cy="17" r="9" fill="#ffc93c"/><circle cx="13" cy="15" r="2.5" fill="#e5432b"/><circle cx="19" cy="19" r="2" fill="#2f8a45"/></svg>Сытно</div>
-  <div class="steps" id="steps" aria-label="Шаги"></div>
+  <div class="logo"><svg viewBox="0 0 28 28" aria-hidden="true"><path d="M5 11c0-4 4-7 9-7s9 3 9 7c0 1.6-1 2.6-2 3v8a2 2 0 0 1-2 2H9a2 2 0 0 1-2-2v-8c-1-.4-2-1.4-2-3z" fill="#c2410c"/><path d="M10 14v7M14 14v7M18 14v7" stroke="#fbeee6" stroke-width="1.5" stroke-linecap="round" opacity=".7"/></svg>Ежедневный кусок</div>
   <div class="acct" id="acct"></div>
 </header>
+<div class="prog"><span id="pstep"></span><div class="bar" id="bar"></div></div>
 <main>
-  <section class="panel" id="view" aria-live="polite"></section>
-  <aside class="side" id="side">
-    <h3>Ваш профиль</h3>
-    <dl id="prof"></dl>
+  <section class="panel" id="view" aria-live="polite"><h2>Загружаем…</h2></section>
+  <aside class="side">
+    <div class="coon">
+      <svg viewBox="0 0 120 120" aria-label="Енот-помощник">
+        <ellipse cx="62" cy="112" rx="40" ry="5" fill="rgba(0,0,0,.12)"/>
+        <path d="M84 98c18 0 26-12 24-26" stroke="#7c7e84" stroke-width="13" stroke-linecap="round" fill="none"/>
+        <path d="M84 98c18 0 26-12 24-26" stroke="#2f3034" stroke-width="13" stroke-dasharray="6 7" fill="none"/>
+        <path d="M34 84c0-17 12-28 26-28s26 11 26 28c0 16-11 26-26 26S34 100 34 84z" fill="#9a9ca2"/>
+        <path d="M60 56c14 0 26 11 26 28 0 16-11 26-26 26 9-6 14-15 14-26S69 62 60 56z" fill="#84868c"/>
+        <ellipse cx="60" cy="88" rx="14" ry="17" fill="#e4e0d8"/>
+        <path d="M37 22l4 20-14-6c-2-8 3-14 10-14z" fill="#84868c"/><path d="M83 22l-4 20 14-6c2-8-3-14-10-14z" fill="#84868c"/>
+        <path d="M37 26l2 11-7-3c-1-4 2-8 5-8z" fill="#3a3b40"/><path d="M83 26l-2 11 7-3c1-4-2-8-5-8z" fill="#3a3b40"/>
+        <path d="M26 46c0-14 15-24 34-24s34 10 34 24c0 13-15 22-34 22S26 59 26 46z" fill="#adafb5"/>
+        <path d="M60 22c19 0 34 10 34 24 0 13-15 22-34 22 13-4 22-12 22-22S75 26 60 22z" fill="#9a9ca2"/>
+        <path d="M30 44c6-6 14-6 20-1l10 4 10-4c6-5 14-5 20 1-2 7-9 11-16 9l-14-3-14 3c-7 2-14-2-16-9z" fill="#2b2c30"/>
+        <path d="M33 37c5-4 11-4 15-1M87 37c-5-4-11-4-15-1" stroke="#f2efe9" stroke-width="3" stroke-linecap="round" fill="none"/>
+        <ellipse cx="60" cy="58" rx="13" ry="9" fill="#f2efe9"/>
+        <circle cx="45" cy="46" r="4" fill="#fff"/><circle cx="75" cy="46" r="4" fill="#fff"/>
+        <circle cx="46" cy="46.5" r="2.4" fill="#1a1a1d"/><circle cx="74" cy="46.5" r="2.4" fill="#1a1a1d"/>
+        <circle cx="46.8" cy="45.6" r=".8" fill="#fff"/><circle cx="74.8" cy="45.6" r=".8" fill="#fff"/>
+        <ellipse cx="60" cy="54" rx="4" ry="3" fill="#1f1f22"/>
+        <path d="M56 61c2 2 6 2 8 0" stroke="#5a5b60" stroke-width="1.5" stroke-linecap="round" fill="none"/>
+        <path d="M20 64l46 32" stroke="#a8743e" stroke-width="4" stroke-linecap="round"/>
+        <ellipse cx="17" cy="61" rx="8" ry="5.5" transform="rotate(35 17 61)" fill="#c58a4c"/>
+        <ellipse cx="15.5" cy="60" rx="4" ry="2.6" transform="rotate(35 15.5 60)" fill="#d9a46a"/>
+        <ellipse cx="44" cy="80" rx="6" ry="5" fill="#3a3b40"/><ellipse cx="58" cy="90" rx="6" ry="5" fill="#3a3b40"/>
+      </svg>
+      <div class="say" id="say"></div>
+    </div>
+    <div class="summary"><h3>Ваши ответы</h3><dl id="prof"></dl></div>
   </aside>
 </main>
 <div class="modal" id="modal" hidden><div class="box" id="box" role="dialog" aria-modal="true"></div></div>
 
 <script>
 {
-let STORES=[],EQUIP=[],D=[],PLANS=[],DM={},EQN={},PH={};
-const STEPN=['Магазины','Блюда','Бюджет','Техника','Вход','Подписка','Меню'];
+let STORES=[],EQUIP=[],D=[],PLANS=[],BANS=[],GOALS=[],FAST=[],DM={},EQN={},PH={};
+const STEPN=['Магазины','Цель','Не ем','Блюда','Бюджет','Техника','Вход','Подписка','Меню'];
 const $=i=>document.getElementById(i);
 const rub=n=>Math.round(n).toLocaleString('ru-RU')+' ₽';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const fmtDate=d=>new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long',year:'numeric'});
+const fmtDate=d=>new Date(d).toLocaleDateString('ru-RU',{day:'numeric',month:'long'});
+const IC={
+  check:'<svg class="i" viewBox="0 0 24 24"><path d="M20 6 9 17l-5-5"/></svg>',
+  x:'<svg class="i" viewBox="0 0 24 24"><path d="M18 6 6 18M6 6l12 12"/></svg>',
+  heart:'<svg class="i" viewBox="0 0 24 24"><path d="M19 14c1.5-1.5 3-3.2 3-5.5A5.5 5.5 0 0 0 16.5 3c-1.8 0-3 .5-4.5 2-1.5-1.5-2.7-2-4.5-2A5.5 5.5 0 0 0 2 8.5c0 2.3 1.5 4 3 5.5l7 7Z"/></svg>',
+  undo:'<svg class="i" viewBox="0 0 24 24"><path d="M9 14 4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>',
+  shuffle:'<svg class="i" viewBox="0 0 24 24"><path d="m18 14 4 4-4 4M18 2l4 4-4 4"/><path d="M2 18h1.4c1.3 0 2.5-.6 3.3-1.7l6.1-8.6c.7-1.1 2-1.7 3.3-1.7H22M2 6h1.4c1.3 0 2.5.6 3.3 1.7l1.1 1.6M22 18h-5.9c-1.3 0-2.6-.7-3.3-1.8l-.5-.8"/></svg>'
+};
 
-let S={step:0,stores:[],idx:0,likes:[],dis:[],hist:[],budget:3000,people:1,equip:[],plan:'q',seed:0,got:{}};
-let ME=null,MENU=null,login={email:'',sent:false,err:''};
-const save=()=>{try{localStorage.setItem('sytno-v1',JSON.stringify(S))}catch(e){}};
+let S={step:0,stores:[],goal:'tasty',ban:[],banText:'',likes:[],dis:[],hist:[],budget:3000,people:1,equip:[],plan:'q',seed:0,got:{}};
+let ME=null,MENU=null,login={email:'',sent:false,err:'',demo:false};
+const save=()=>{try{localStorage.setItem('kusok-v1',JSON.stringify(S))}catch(e){}};
 
 async function api(path,opts={}){
+  if(window.DEMO_API)return window.DEMO_API(path,opts);
   const r=await fetch(path,{credentials:'same-origin',...opts,headers:{'Content-Type':'application/json',...(opts.headers||{})}});
   const j=await r.json().catch(()=>({}));
-  if(!r.ok)throw Object.assign(new Error(j.error||'Ошибка сети'),{status:r.status});
+  if(!r.ok)throw Object.assign(new Error(j.error||'Нет связи с сервером'),{status:r.status});
   return j;
 }
-const profile=()=>({stores:S.stores,likes:S.likes,dis:S.dis,budget:S.budget,people:S.people,equip:S.equip});
+const profile=()=>({stores:S.stores,goal:S.goal,ban:S.ban,banText:S.banText,likes:S.likes,dis:S.dis,budget:S.budget,people:S.people,equip:S.equip});
+
+// Те же правила, что на сервере: цель «Пост» и запреты убирают блюда
+const stem=t=>String(t||'').toLowerCase().split(/[,;\n]+/).map(w=>w.trim()).filter(w=>w.length>=3).map(w=>w.slice(0,Math.max(3,w.length-2)));
+function allowed(d){
+  const ban=new Set([...S.ban,...(S.goal==='fast'?FAST:[])]);
+  if(d.cats.some(c=>ban.has(c)))return false;
+  const w=stem(S.banText);if(!w.length)return true;
+  const txt=(d.name+' '+d.ingn.join(' ')).toLowerCase();return !w.some(x=>txt.includes(x));
+}
+const fits=d=>S.goal==='sport'?d.protein:S.goal==='healthy'?!d.heavy:true;
+const deck=()=>D.filter(allowed).sort((a,b)=>fits(b)-fits(a));
 
 function rnd(seed){let x=0;for(const c of String(seed))x=(x*31+c.charCodeAt(0))|0;return()=>{x=(x*1103515245+12345)&0x7fffffff;return x/0x7fffffff}}
 function plate(d){
   const r=rnd(d.id),c=d.col;let tops='';
   for(let i=0;i<9;i++){const a=r()*6.28,rr=r()*34,x=100+Math.cos(a)*rr,y=96+Math.sin(a)*rr*.9,s=5+r()*8;
     tops+=`<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${s.toFixed(1)}" fill="${i%3?c[1]:c[2]}"/>`}
-  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="108" cy="184" rx="78" ry="10" fill="rgba(0,0,0,.18)"/>
+  return `<svg viewBox="0 0 200 200" aria-hidden="true"><ellipse cx="108" cy="184" rx="78" ry="10" fill="rgba(0,0,0,.12)"/>
   <circle cx="100" cy="100" r="88" fill="#fff"/><circle cx="100" cy="100" r="87" fill="none" stroke="#e6dcd2" stroke-width="3"/>
   <circle cx="100" cy="100" r="68" fill="#f4eee7"/>
   <path d="M52 98c0-28 22-48 50-48s48 22 46 50-24 46-50 46-46-20-46-48z" fill="${c[0]}"/>
-  <path d="M60 120c10 18 30 26 48 24s34-14 38-32c-4 22-22 38-46 38s-38-14-40-30z" fill="rgba(0,0,0,.12)"/>${tops}
-  <path d="M40 70a70 70 0 0 1 40-36" stroke="#fff" stroke-width="6" stroke-linecap="round" fill="none" opacity=".9"/></svg>`}
+  <path d="M60 120c10 18 30 26 48 24s34-14 38-32c-4 22-22 38-46 38s-38-14-40-30z" fill="rgba(0,0,0,.1)"/>${tops}</svg>`}
 const thumb=d=>PH[d.id]?`<img class="th" src="img/${d.id}.jpg" alt="">`:plate(d);
 const credit=id=>{const p=PH[id];return `Фото: ${esc(p.a)}, <a href="${esc(p.u)}" target="_blank" rel="noopener">${esc(p.l)}</a>, Wikimedia Commons`};
 function factor(){const f=S.stores.map(id=>STORES.find(s=>s[0]===id)?.[2]).filter(Boolean);return f.length?Math.min(...f):1}
 
-function renderSteps(){$('steps').innerHTML=STEPN.map((n,i)=>`<i class="${i<=S.step?'on':''}" title="${n}"></i>`).join('')}
-function renderAcct(){
-  $('acct').innerHTML=ME?`<span>${ME.active?'Подписка до '+fmtDate(ME.subUntil):esc(ME.email)}</span><button id="logout">Выйти</button>`:`<button id="tologin">Войти</button>`}
-function renderSide(){
-  const st=S.stores.map(id=>STORES.find(s=>s[0]===id)?.[1]).filter(Boolean).join(', ')||'не выбраны';
-  $('prof').innerHTML=`<div><dt>Магазины</dt><dd>${esc(st)}</dd></div>
-  <div><dt>Нравится</dt><dd>${S.likes.length?S.likes.filter(i=>DM[i]).map(i=>esc(DM[i].name)).slice(0,6).join(', ')+(S.likes.length>6?' и ещё '+(S.likes.length-6):''):'пока ничего'}</dd></div>
-  <div><dt>Бюджет на неделю</dt><dd>${S.step>=2?rub(S.budget)+' на '+S.people+' чел.':'—'}</dd></div>
-  <div><dt>Техника</dt><dd>${S.equip.map(e=>EQN[e]).join(', ')||'—'}</dd></div>`}
+// Подсказки енота на каждом шаге
+function tip(){
+  const n=deck().length;
+  return [
+    ['Я Кусок, помогу с меню','Отметьте магазины рядом с домом. Сравню цены и подскажу, где корзина дешевле'],
+    ['Зачем вам меню','От цели зависит, какие блюда я покажу первыми, а в пост уберу мясо, рыбу, молочное и яйца'],
+    ['Что исключить','Блюда с этими продуктами я не покажу вовсе. Сейчас подходит '+n+' из '+D.length],
+    ['Свайпайте смелее','Первое впечатление обычно самое верное. Можно стрелками на клавиатуре'],
+    ['Про бюджет','По моим рецептам одному человеку обычно хватает 1 500–2 500 ₽ в неделю'],
+    ['Про технику','Отметьте только то, чем правда пользуетесь, иначе рецепт может не получиться'],
+    ['Почти готово','Пришлю код на почту, пароль придумывать не нужно'],
+    ['Первый день бесплатно','Посмотрите понедельник, а остальное откроется по подписке'],
+    MENU&&MENU.total?['Ваша неделя',MENU.total<=S.budget?'Остаётся '+rub(S.budget-MENU.total)+' от бюджета. Ужин готовьте с запасом, завтра это обед':'Не уложились в бюджет. Добавьте технику или уберите часть запретов']:['Ваша неделя','Ужин готовьте с запасом, завтра это обед']
+  ][S.step]}
+
+function chrome(){
+  $('pstep').textContent=`Шаг ${S.step+1} из ${STEPN.length} · ${STEPN[S.step]}`;
+  $('bar').innerHTML=STEPN.map((n,i)=>`<i class="${i<=S.step?'on':''}"></i>`).join('');
+  $('acct').innerHTML=ME?`<span>${ME.active?'Подписка до '+fmtDate(ME.subUntil):esc(ME.email)}</span><button class="link" id="logout">Выйти</button>`:`<button class="link" id="tologin">Войти</button>`;
+  const [t,s]=tip();$('say').innerHTML=`<b>${esc(t)}</b>${esc(s)}`;
+  const st=S.stores.map(id=>STORES.find(s=>s[0]===id)?.[1]).filter(Boolean).join(', ');
+  const g=GOALS.find(g=>g[0]===S.goal);
+  const bans=[...S.ban.map(b=>BANS.find(x=>x[0]===b)?.[1]).filter(Boolean),...(S.banText.trim()?[S.banText.trim()]:[])].join(', ');
+  const row=(l,v)=>`<div><dt>${l}</dt><dd>${v?esc(v):'—'}</dd></div>`;
+  $('prof').innerHTML=row('Магазины',st)+row('Цель',S.step>=1&&g?g[1]:'')+row('Не ем',bans||(S.step>=2?'всё ем':''))+
+    row('Нравится',S.likes.filter(i=>DM[i]).length?S.likes.filter(i=>DM[i]).length+' блюд':'')+row('Бюджет',S.step>=4?rub(S.budget)+' в неделю, '+S.people+' чел.':'')+row('Техника',S.equip.map(e=>EQN[e]).join(', '));
+}
+
+const opt=(type,id,attr,on,title,sub,extra='')=>`<label class="opt ${type==='radio'?'radio':''} ${on?'on':''}"><input type="${type}" ${type==='radio'?'name="g"':''} id="${id}" ${attr} ${on?'checked':''}><span class="box">${IC.check}</span><span><strong>${title}</strong>${sub?`<small>${sub}</small>`:''}</span>${extra}</label>`;
+const nav=(back,next,label,dis)=>`<div class="acts">${back!==null?`<button class="btn sec" data-go="${back}">Назад</button>`:'<span></span>'}<button class="btn" data-go="${next}" ${dis?'disabled':''}>${label}</button></div>`;
 
 const V=[];
-V[0]=()=>`<h1>Где вы покупаете продукты?</h1><p class="lead">Отметьте все магазины, куда ходите. Посчитаем меню по их ценам и подскажем, где корзина выйдет дешевле.</p>
-<div class="grid">${STORES.map(([id,n,f,c])=>`<label class="opt ${S.stores.includes(id)?'on':''}"><input type="checkbox" id="st-${id}" data-store="${id}" ${S.stores.includes(id)?'checked':''}><span class="dot" style="background:${c}">${n[0]}</span><span>${n}</span></label>`).join('')}</div>
-<div class="bar"><span class="hint">${S.stores.length?'Выбрано: '+S.stores.length:'Выберите хотя бы один'}</span><button class="btn" data-go="1" ${S.stores.length?'':'disabled'}>Дальше</button></div>`;
-V[1]=()=>{
-  const left=D.slice(S.idx,S.idx+3);
-  const cards=left.map((d,k)=>`<div class="card" data-card="${d.id}" style="z-index:${3-k};transform:translateY(${k*10}px) scale(${1-k*.04})">
-  <div class="pic" style="background:${d.col[0]}33">${PH[d.id]?`<img src="img/${d.id}.jpg" alt="${d.name}" draggable="false"><span class="cred">${credit(d.id)}</span>`:plate(d)}<span class="stamp yes">Беру</span><span class="stamp no">Мимо</span></div>
-  <div class="info"><h3>${d.name}</h3><div class="meta"><span>${d.meal==='b'?'Завтрак':'Обед или ужин'}</span><span>${d.time} мин</span><span>≈ ${rub(d.cost*factor())} за порцию</span></div></div></div>`).reverse().join('');
-  return `<h1>Что вам по вкусу?</h1><p class="lead">Свайпните вправо, если блюдо нравится, влево, если нет. Можно стрелками на клавиатуре.</p>
-  <div class="deck" id="deck">${cards||`<div class="done"><div><h2>Готово</h2><p class="hint">Понравилось ${S.likes.length} из ${D.length}</p></div></div>`}</div>
-  <div class="acts">${left.length?`<button class="round no" id="no" aria-label="Не нравится"><svg viewBox="0 0 24 24"><path d="M6 6l12 12M18 6L6 18" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>Мимо</button>`:''}
-  <button class="round" id="undo" ${S.hist.length?'':'disabled'}>Вернуть</button>
-  ${left.length?`<button class="round yes" id="yes" aria-label="Нравится"><svg viewBox="0 0 24 24"><path d="M12 21s-8-5.2-8-11a4.5 4.5 0 0 1 8-2.8A4.5 4.5 0 0 1 20 10c0 5.8-8 11-8 11z" fill="currentColor"/></svg>Беру</button>`:''}</div>
-  <div class="bar"><button class="btn ghost" data-go="0">Назад</button><span class="hint">${S.idx}/${D.length}</span><button class="btn" data-go="2" ${S.likes.length>=3?'':'disabled'}>${S.likes.length>=3?'Дальше':'Нужно хотя бы 3 блюда'}</button></div>`};
-V[2]=()=>`<h1>Сколько готовы тратить на еду в неделю?</h1><p class="lead">Меню соберём так, чтобы уложиться в эту сумму с учётом всех едоков.</p>
+V[0]=()=>`<h1>Где вы покупаете продукты</h1><p class="lead">Отметьте все магазины, куда ходите. Посчитаем меню по их ценам.</p>
+<div class="grid">${STORES.map(([id,n,f,c])=>opt('checkbox','st-'+id,`data-store="${id}"`,S.stores.includes(id),n,'',`<span class="dot" style="background:${c}"></span>`)).join('')}</div>
+${nav(null,1,S.stores.length?'Дальше':'Выберите хотя бы один',!S.stores.length)}`;
+V[1]=()=>`<h1>Чего вы хотите от питания</h1><p class="lead">Подберём блюда под вашу цель.</p>
+<div class="list">${GOALS.map(([id,n,s])=>opt('radio','goal-'+id,`data-goal="${id}"`,S.goal===id,n,s)).join('')}</div>${nav(0,2,'Дальше')}`;
+V[2]=()=>{const n=deck().length;return `<h1>Что вы не едите</h1><p class="lead">Аллергия, непереносимость или просто не любите. Такие блюда не попадут в меню.</p>
+<div class="grid">${BANS.map(([id,n])=>opt('checkbox','ban-'+id,`data-ban="${id}"`,S.ban.includes(id),n,'')).join('')}</div>
+<label class="lbl" for="banText">Другое, через запятую</label><input class="field" id="banText" value="${esc(S.banText)}" placeholder="Например, кинза, свёкла" maxlength="200">
+<p class="hint" style="margin-top:8px" id="left">Подходит ${n} из ${D.length} блюд</p>${nav(1,3,'Дальше',n<2)}`};
+V[3]=()=>{
+  const all=deck(),voted=new Set(S.hist),left=all.filter(d=>!voted.has(d.id)).slice(0,3),likes=all.filter(d=>S.likes.includes(d.id)).length,need=Math.min(3,all.length);
+  const cards=left.map((d,k)=>`<div class="card" data-card="${d.id}" style="z-index:${3-k};transform:translateY(${k*8}px) scale(${1-k*.03})">
+  <div class="pic">${PH[d.id]?`<img src="img/${d.id}.jpg" alt="${d.name}" draggable="false"><span class="cred">${credit(d.id)}</span>`:plate(d)}<span class="stamp yes">Беру</span><span class="stamp no">Мимо</span></div>
+  <div class="info"><h3>${d.name}</h3><div class="meta"><span>${d.meal==='b'?'Завтрак':'Обед или ужин'}</span><span>${d.time} мин</span><span class="num">≈ ${rub(d.cost*factor())} за порцию</span></div></div></div>`).reverse().join('');
+  return `<h1>Что вам по вкусу</h1><p class="lead">Вправо, если нравится, влево, если нет.</p>
+  <div class="deck">${cards||`<div class="empty"><div><h2>Все блюда просмотрены</h2><p class="hint">Понравилось ${likes} из ${all.length}</p></div></div>`}</div>
+  <div class="vote">${left.length?`<button class="btn sec" id="no">${IC.x}Мимо</button>`:''}<button class="btn sec" id="undo" aria-label="Вернуть" ${S.hist.length?'':'disabled'}>${IC.undo}</button>${left.length?`<button class="btn sec" id="yes">${IC.heart}Беру</button>`:''}</div>
+  <div class="acts"><button class="btn sec" data-go="2">Назад</button><span class="hint num">${all.length-all.filter(d=>!voted.has(d.id)).length}/${all.length}</span><button class="btn" data-go="4" ${likes>=need?'':'disabled'}>${likes>=need?'Дальше':'Выберите ещё '+(need-likes)}</button></div>`};
+V[4]=()=>`<h1>Сколько готовы тратить на еду в неделю</h1><p class="lead">Меню уложится в эту сумму с учётом всех, кто ест.</p>
 <div class="big" id="bval">${rub(S.budget)}</div>
 <input type="range" id="budget" min="1000" max="20000" step="250" value="${S.budget}" aria-label="Бюджет на неделю">
-<div class="presets">${[2000,3500,5000,8000,12000].map(v=>`<button class="chip ${S.budget===v?'on':''}" data-bud="${v}">${rub(v)}</button>`).join('')}</div>
-<h3>Сколько человек едят</h3><div class="ppl"><button id="pm" aria-label="Меньше">−</button><b id="pv">${S.people}</b><button id="pp" aria-label="Больше">+</button><span class="hint" id="pday">≈ ${rub(S.budget/7/S.people)} в день на человека</span></div>
-<div class="bar"><button class="btn ghost" data-go="1">Назад</button><button class="btn" data-go="3">Дальше</button></div>`;
-V[3]=()=>`<h1>Что есть на кухне?</h1><p class="lead">Покажем только те рецепты, которые получится приготовить.</p>
-<div class="grid">${EQUIP.map(([id,n,s])=>`<label class="opt ${S.equip.includes(id)?'on':''}"><input type="checkbox" id="eq-${id}" data-eq="${id}" ${S.equip.includes(id)?'checked':''}><span class="dot" style="background:var(--red)">${n[0]}</span><span>${n}${s?`<small>${s}</small>`:''}</span></label>`).join('')}</div>
-<div class="bar"><button class="btn ghost" data-go="2">Назад</button><button class="btn" data-go="4" ${S.equip.length?'':'disabled'}>Собрать меню</button></div>`;
-V[4]=()=>`<h1>Сохраним ваше меню</h1><p class="lead">Войдите по почте, чтобы меню и подписка были доступны с любого устройства. Пароль не нужен, пришлём код.</p>
+<div class="chips">${[2000,3500,5000,8000,12000].map(v=>`<button class="chip num ${S.budget===v?'on':''}" data-bud="${v}">${rub(v)}</button>`).join('')}</div>
+<label class="lbl">Сколько человек едят</label><div style="display:flex;gap:16px;align-items:center;flex-wrap:wrap"><div class="step"><button id="pm" aria-label="Меньше">−</button><b id="pv">${S.people}</b><button id="pp" aria-label="Больше">+</button></div><span class="hint num" id="pday">≈ ${rub(S.budget/7/S.people)} в день на человека</span></div>
+${nav(3,5,'Дальше')}`;
+V[5]=()=>`<h1>Что есть на кухне</h1><p class="lead">Покажем только рецепты, которые получится приготовить.</p>
+<div class="grid">${EQUIP.map(([id,n,s])=>opt('checkbox','eq-'+id,`data-eq="${id}"`,S.equip.includes(id),n,s)).join('')}</div>
+${nav(4,6,'Собрать меню',!S.equip.length)}`;
+V[6]=()=>`<h1>Сохраним ваше меню</h1><p class="lead">Войдите по почте, и меню с подпиской будут на любом устройстве.</p>
 <form id="lform" novalidate>
-${login.sent?`<label for="code">Код из письма на ${esc(login.email)}</label><input class="field" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр">`
-:`<label for="email">Почта</label><input class="field" id="email" type="email" autocomplete="email" value="${esc(login.email)}" placeholder="you@example.ru">`}
+${login.sent?`<label class="lbl" for="code">Код из письма на ${esc(login.email)}</label><input class="field num" id="code" inputmode="numeric" autocomplete="one-time-code" maxlength="6" placeholder="6 цифр">${login.demo?'<p class="hint" style="margin-top:8px">Это демо: подойдут любые 6 цифр</p>':''}`
+:`<label class="lbl" for="email">Почта</label><input class="field" id="email" type="email" autocomplete="email" value="${esc(login.email)}" placeholder="you@example.ru">`}
 <div class="err" id="lerr">${esc(login.err)}</div>
-<div class="bar"><button type="button" class="btn ghost" ${login.sent?'id="lback"':'data-go="3"'}>Назад</button><button class="btn" type="submit">${login.sent?'Войти':'Получить код'}</button></div></form>
-<p class="note">Нажимая кнопку, вы соглашаетесь с офертой и политикой конфиденциальности.</p>`;
+<div class="acts"><button type="button" class="btn sec" ${login.sent?'id="lback"':'data-go="5"'}>Назад</button><button class="btn" type="submit">${login.sent?'Войти':'Получить код'}</button></div></form>
+<p class="note">Продолжая, вы соглашаетесь с офертой и политикой конфиденциальности</p>`;
 function dayHTML(x,i){
   const m=(lbl,id,extra)=>{const d=DM[id];return `<button class="meal" data-dish="${d.id}">${thumb(d)}<span>${d.name}<small>${lbl}${extra||''}</small></span></button>`};
-  return `<div class="day"><h3>${esc(x.n)}</h3>${m('Завтрак',x.b)}${m('Обед',x.l,i?', остатки ужина':'')}${m('Ужин',x.d,i<6?', готовим на 2 раза':'')}</div>`}
-V[5]=()=>{if(!MENU)return loading();if(MENU.empty)return noPlan();
+  return `<div class="day"><h3>${esc(x.n)}</h3>${m('Завтрак',x.b)}${m('Обед',x.l,i?', остатки ужина':'')}${m('Ужин',x.d,i<6?', готовим на два дня':'')}</div>`}
+V[7]=()=>{if(!MENU)return loading();if(MENU.empty)return noPlan();
   const pl=PLANS.find(p=>p.id===S.plan)||PLANS[0],month=PLANS.find(p=>p.id==='m')?.price||1;
-  return `<h1>Меню готово. Откройте его по подписке</h1><p class="lead">Неделя еды за <b>${rub(MENU.total)}</b> при бюджете ${rub(S.budget)}. Рецепты, список покупок и сравнение магазинов внутри.</p>
+  return `<h1>Меню на неделю готово</h1><p class="lead">Неделя еды за <b class="num">${rub(MENU.total)}</b> при бюджете ${rub(S.budget)}. Откройте рецепты, список покупок и сравнение магазинов.</p>
   <div class="plans" role="radiogroup" aria-label="Тариф">${PLANS.map(({id,name,price,months})=>{const per=months?Math.round(price/months):0,off=months?Math.round((1-per/month)*100):0;
-   return `<button class="plan ${S.plan===id?'on':''}" role="radio" aria-checked="${S.plan===id}" data-plan="${id}">${id==='q'?'<span class="tag">Популярный</span>':id==='y'?`<span class="tag">−${off}%</span>`:''}<div>${name}</div><div class="p">${rub(price)}</div><div class="m">${months?rub(per)+' в месяц'+(id!=='y'&&off?', −'+off+'%':''):id==='w'?'попробовать':'без скидки'}</div></button>`}).join('')}</div>
-  <ul class="perks"><li>Новое меню каждую неделю под ваш бюджет</li><li>Пошаговые рецепты под вашу технику</li><li>Список покупок и подсказка, где дешевле</li></ul>
+   return `<button class="plan ${S.plan===id?'on':''}" role="radio" aria-checked="${S.plan===id}" data-plan="${id}"><div class="t">${id==='q'?'Популярный':''}</div><div>${name}</div><div class="p">${rub(price)}</div><div class="m num">${months?rub(per)+' в месяц'+(off?', −'+off+'%':''):id==='w'?'Попробовать':'Без скидки'}</div></button>`}).join('')}</div>
+  <ul class="perks"><li>${IC.check}Новое меню каждую неделю под ваш бюджет</li><li>${IC.check}Пошаговые рецепты под вашу технику</li><li>${IC.check}Список покупок и подсказка, где дешевле</li></ul>
   <div class="err" id="perr"></div>
-  <div class="bar"><button class="btn ghost" data-go="3">Назад</button><button class="btn" id="pay">Оформить за ${rub(pl.price)} / ${pl.label}</button></div>
-  <div class="preview"><h2 style="margin-top:20px">Первый день бесплатно</h2><div class="week">${dayHTML(MENU.days[0],0)}</div></div>`};
-V[6]=()=>{if(!MENU)return loading();if(MENU.empty)return noPlan();
-  const P=MENU,bs=P.stores[0],saved=Math.max(0,S.budget-P.total),pct=Math.min(100,P.total/S.budget*100),mx=Math.max(...P.stores.map(s=>s.total));
-  return `<h1>Ваше меню на неделю</h1><p class="lead">${S.people} чел., ${S.equip.map(e=>EQN[e].toLowerCase()).join(', ')}. Ужин готовим с запасом, и он становится обедом на следующий день.</p>
-  <div class="stats"><div class="stat">Корзина на неделю<b>${rub(P.total)}</b><div class="meter"><i style="width:${pct}%;${P.total>S.budget?'background:var(--red)':''}"></i></div></div>
-  <div class="stat">Остаётся от бюджета<b style="color:var(--basil)">${rub(saved)}</b></div>
-  <div class="stat">Выгоднее всего<b>${esc(bs.name)}</b></div></div>
-  ${P.total>S.budget?`<div class="warn">С вашей техникой меню дешевле ${rub(P.min)} не собрать. Добавьте бюджет или технику.</div>`:''}
-  <div class="bar" style="margin-top:0"><button class="btn ghost" id="reroll">Другие блюда</button><button class="btn ghost" data-go="0">Изменить ответы</button></div>
+  <div class="acts"><button class="btn sec" data-go="5">Назад</button><button class="btn" id="pay">Оформить на ${pl.id==='w'?'неделю':pl.name.toLowerCase()} за ${rub(pl.price)}</button></div>
+  <h2 style="margin:32px 0 12px">Понедельник бесплатно</h2><div class="week">${dayHTML(MENU.days[0],0)}</div>`};
+V[8]=()=>{if(!MENU)return loading();if(MENU.empty)return noPlan();
+  const P=MENU,bs=P.stores[0],second=P.stores[1],left=S.budget-P.total,mx=Math.max(...P.stores.map(s=>s.total));
+  const today=new Date().toLocaleDateString('ru-RU');
+  return `<h1>Меню на неделю</h1><p class="lead">${S.people} чел., ${S.equip.map(e=>EQN[e].toLowerCase()).join(', ')}. Ужин готовим на два дня, и он становится обедом назавтра.</p>
+  <div class="stats"><div class="stat"><span>Корзина на неделю</span><b>${rub(P.total)}</b><small class="num">из ${rub(S.budget)} бюджета</small></div>
+  <div class="stat"><span>${left>=0?'Остаётся':'Не хватает'}</span><b class="${left>=0?'pos':''}">${rub(Math.abs(left))}</b><small>${left>=0?'можно отложить':'до бюджета'}</small></div>
+  <div class="stat"><span>Дешевле всего</span><b>${esc(bs.name)}</b><small class="num">${second?'на '+rub(second.total-bs.total)+' дешевле, чем '+esc(second.name):'единственный выбранный'}</small></div></div>
+  ${left<0?`<div class="warn">С вашей техникой и ограничениями неделю дешевле ${rub(P.min)} не собрать</div>`:''}
+  <div class="tools"><button class="btn sec" id="reroll">${IC.shuffle}Другие блюда</button><button class="btn sec" data-go="0">Изменить ответы</button></div>
   <div class="week">${P.days.map(dayHTML).join('')}</div>
-  ${P.stores.length>1?`<div class="sec"><h2>Где купить эту корзину</h2><div class="rows">${P.stores.map((s,i)=>`<div class="row ${i?'':'best'}"><span>${esc(s.name)}</span><span class="t"><i style="width:${s.total/mx*100}%"></i></span><span>${rub(s.total)}</span></div>`).join('')}</div></div>`:''}
-  <div class="sec"><h2>Список покупок</h2><p class="hint">Отмечайте, что уже в корзине.</p><div class="shop">${P.shop.map((s,i)=>{const q=s.u?Math.ceil(s.q)+' шт':s.q>=1000?(s.q/1000).toFixed(1).replace('.',',')+' кг':Math.round(s.q)+' г';
-   return `<label><input type="checkbox" id="sh-${i}" data-got="${esc(s.n)}" ${S.got[s.n]?'checked':''}><span>${esc(s.n)} <em>${q}</em></span><em>${rub(s.c)}</em></label>`}).join('')}</div>
-  <p class="note">Цены примерные, посчитаны по средним ценам сетей и могут отличаться в вашем городе.</p></div>`};
+  <div class="two"><div><h2 style="margin-bottom:12px">Список покупок</h2>
+  <div class="rcpt"><h3>Ежедневный кусок</h3><div class="sub">${esc(bs.name)} · ${today}</div><hr>
+  ${P.shop.map((s,i)=>{const q=s.u?Math.ceil(s.q)+' шт':s.q>=1000?(s.q/1000).toFixed(1).replace('.',',')+' кг':Math.round(s.q)+' г';
+   return `<label><input type="checkbox" id="sh-${i}" data-got="${esc(s.n)}" ${S.got[s.n]?'checked':''}><span>${esc(s.n)} <em>${q}</em></span><span>${rub(s.c)}</span></label>`}).join('')}
+  <hr><div class="tot"><span>Итого</span><span>${rub(P.total)}</span></div><div class="row2"><span>Бюджет</span><span>${rub(S.budget)}</span></div><div class="row2"><span>${left>=0?'Остаток':'Перерасход'}</span><span>${rub(Math.abs(left))}</span></div></div>
+  <p class="note" style="margin-top:20px">Цены примерные, по средним ценам сетей. В вашем городе могут отличаться</p></div>
+  <div><h2>Где купить</h2><div class="rows">${P.stores.map((s,i)=>`<div class="srow ${i?'':'best'}"><span>${esc(s.name)}</span><b>${rub(s.total)}</b><span class="t"><i style="width:${s.total/mx*100}%"></i></span></div>`).join('')}</div></div></div>`};
 const loading=()=>`<h2>Собираем меню…</h2>`;
-function noPlan(){return `<h2>Не хватает рецептов</h2><p class="lead">С выбранной техникой пока нечего приготовить на завтрак или ужин. Добавьте плиту или микроволновку.</p><div class="bar"><button class="btn" data-go="3">Выбрать технику</button></div>`}
+function noPlan(){return `<h2>Не хватает блюд</h2><p class="lead">С выбранной техникой и ограничениями не нашлось блюд на завтрак или ужин. Добавьте технику или уберите часть запретов.</p><div class="acts"><button class="btn sec" data-go="2">Изменить запреты</button><button class="btn" data-go="5">Выбрать технику</button></div>`}
 
-function render(){renderSteps();renderSide();renderAcct();$('view').innerHTML=V[S.step]();if(S.step===1)bindDeck();save()}
+function render(){chrome();$('view').innerHTML=V[S.step]();if(S.step===3)bindDeck();save()}
 
 async function loadMenu(){
   MENU=null;render();
-  try{MENU=await api('/api/menu?seed='+S.seed);if(MENU.locked===false&&S.step===5)S.step=6;if(MENU.locked&&S.step===6)S.step=5}
-  catch(e){if(e.status===401){ME=null;S.step=4}else{MENU={empty:true}}}
+  try{MENU=await api('/api/menu?seed='+S.seed);if(MENU.locked===false&&S.step===7)S.step=8;if(MENU.locked&&S.step===8)S.step=7}
+  catch(e){if(e.status===401){ME=null;S.step=6}else MENU={empty:true}}
   render();
 }
 async function go(n){
-  if(n>=4&&!ME){S.step=4;return render()}
-  if(n>=4){
+  if(n>=6&&!ME){S.step=6;window.scrollTo({top:0});return render()}
+  if(n>=6){
     try{await api('/api/profile',{method:'PUT',body:JSON.stringify(profile())})}catch(e){}
-    S.step=ME.active?6:5;window.scrollTo({top:0});return loadMenu();
+    S.step=ME.active?8:7;window.scrollTo({top:0});return loadMenu();
   }
   S.step=n;render();window.scrollTo({top:0});
 }
 
-function vote(like){const d=D[S.idx];if(!d)return;
+function vote(like){
+  const d=deck().find(d=>!S.hist.includes(d.id));if(!d)return;
   const el=document.querySelector(`[data-card="${d.id}"]`);
-  (like?S.likes:S.dis).push(d.id);S.hist.push(d.id);S.idx++;
-  if(el){el.style.transform=`translateX(${like?600:-600}px) rotate(${like?25:-25}deg)`;setTimeout(render,matchMedia('(prefers-reduced-motion:reduce)').matches?0:250)}else render()}
-function undo(){const id=S.hist.pop();if(!id)return;S.likes=S.likes.filter(x=>x!==id);S.dis=S.dis.filter(x=>x!==id);S.idx--;render()}
+  S.likes=S.likes.filter(x=>x!==d.id);S.dis=S.dis.filter(x=>x!==d.id);
+  (like?S.likes:S.dis).push(d.id);S.hist.push(d.id);
+  if(el){el.style.transform=`translateX(${like?520:-520}px) rotate(${like?18:-18}deg)`;setTimeout(render,matchMedia('(prefers-reduced-motion:reduce)').matches?0:220)}else render()}
+function undo(){const id=S.hist.pop();if(!id)return;S.likes=S.likes.filter(x=>x!==id);S.dis=S.dis.filter(x=>x!==id);render()}
 function bindDeck(){
-  const d=D[S.idx];if(!d)return;const el=document.querySelector(`[data-card="${d.id}"]`);
+  const d=deck().find(d=>!S.hist.includes(d.id));if(!d)return;const el=document.querySelector(`[data-card="${d.id}"]`);
   let x0=null,dx=0;
   el.addEventListener('pointerdown',e=>{x0=e.clientX;dx=0;el.setPointerCapture(e.pointerId);el.classList.add('drag')});
-  el.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/15}deg)`;
+  el.addEventListener('pointermove',e=>{if(x0===null)return;dx=e.clientX-x0;el.style.transform=`translateX(${dx}px) rotate(${dx/18}deg)`;
     el.querySelector('.yes').style.opacity=Math.max(0,dx/100);el.querySelector('.no').style.opacity=Math.max(0,-dx/100)});
   const end=()=>{if(x0===null)return;x0=null;el.classList.remove('drag');if(Math.abs(dx)>100)vote(dx>0);else{el.style.transform='';el.querySelectorAll('.stamp').forEach(s=>s.style.opacity=0)}};
   el.addEventListener('pointerup',end);el.addEventListener('pointercancel',end)}
@@ -281,18 +405,18 @@ function bindDeck(){
 function modal(html){$('box').innerHTML=html;$('modal').hidden=false;$('box').querySelector('button')?.focus()}
 function close(){$('modal').hidden=true}
 async function recipe(id){const d=DM[id],p=S.people;
-  let r;try{r=await api('/api/dish/'+id)}catch(e){return modal(`<h2>${d.name}</h2><p class="lead">${esc(e.message)}</p><div class="bar"><span></span><button class="btn" data-close>Закрыть</button></div>`)}
-  modal(`${PH[id]?`<img class="hero" src="img/${id}.jpg" alt="${d.name}"><p class="note" style="margin-top:4px">${credit(id)}</p>`:`<div style="max-width:200px;margin:0 auto">${plate(d)}</div>`}<h2>${d.name}</h2><p class="hint">${d.time} мин · ${d.eq.map(e=>EQN[e]).join(' или ')} · ≈ ${rub(d.cost*factor()*p)} на ${p} чел.</p>
-  <h3 style="margin-top:14px">Продукты на ${p} чел.</h3><ul>${r.ing.map(([n,q,c,u])=>`<li>${esc(n)}: ${u?q*p+' шт':q*p+' г'}</li>`).join('')}</ul>
-  <h3>Как готовить</h3><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="bar"><span></span><button class="btn" data-close>Закрыть</button></div>`)}
+  let r;try{r=await api('/api/dish/'+id)}catch(e){return modal(`<h2>${d.name}</h2><p class="lead">${esc(e.message)}</p><div class="acts"><span></span><button class="btn" data-close>Закрыть</button></div>`)}
+  modal(`${PH[id]?`<img class="hero" src="img/${id}.jpg" alt="${d.name}"><p class="note" style="margin:4px 0 16px">${credit(id)}</p>`:`<div style="max-width:180px;margin:0 auto">${plate(d)}</div>`}<h2>${d.name}</h2><p class="hint num" style="margin-top:4px">${d.time} мин · ${d.eq.map(e=>EQN[e]).join(' или ')} · ≈ ${rub(d.cost*factor()*p)} на ${p} чел.</p>
+  <h3 style="margin-top:20px">Продукты на ${p} чел.</h3><ul>${r.ing.map(([n,q,c,u])=>`<li>${esc(n)}: <span class="num">${u?q*p+' шт':q*p+' г'}</span></li>`).join('')}</ul>
+  <h3>Как готовить</h3><ol>${r.steps.map(s=>`<li>${esc(s)}</li>`).join('')}</ol><div class="acts"><span></span><button class="btn" data-close>Закрыть</button></div>`)}
 
 async function refreshMe(){try{ME=(await api('/api/me')).user}catch(e){ME=null}}
 
 document.addEventListener('submit',async e=>{if(e.target.id!=='lform')return;e.preventDefault();
   const btn=e.target.querySelector('[type=submit]');btn.disabled=true;
   try{
-    if(!login.sent){login.email=$('email').value.trim();await api('/api/auth/request',{method:'POST',body:JSON.stringify({email:login.email})});login.sent=true;login.err=''}
-    else{await api('/api/auth/verify',{method:'POST',body:JSON.stringify({email:login.email,code:$('code').value})});login={email:login.email,sent:false,err:''};await refreshMe();return go(5)}
+    if(!login.sent){login.email=$('email').value.trim();const r=await api('/api/auth/request',{method:'POST',body:JSON.stringify({email:login.email})});login.sent=true;login.demo=!!r.demo;login.err=''}
+    else{await api('/api/auth/verify',{method:'POST',body:JSON.stringify({email:login.email,code:$('code').value})});login={email:login.email,sent:false,err:'',demo:false};await refreshMe();return go(7)}
   }catch(err){login.err=err.message}
   render();($('code')||$('email'))?.focus()});
 document.addEventListener('click',async e=>{const t=e.target.closest('button');if(!t)return;
@@ -302,28 +426,34 @@ document.addEventListener('click',async e=>{const t=e.target.closest('button');i
   if(t.id==='pm'||t.id==='pp'){S.people=Math.max(1,Math.min(8,S.people+(t.id==='pp'?1:-1)));return render()}
   if(t.dataset.plan){S.plan=t.dataset.plan;return render()}
   if(t.id==='lback'){login.sent=false;login.err='';return render()}
-  if(t.id==='tologin'){S.step=4;return render()}
+  if(t.id==='tologin'){S.step=6;return render()}
   if(t.id==='logout'){await api('/api/auth/logout',{method:'POST'}).catch(()=>{});ME=null;MENU=null;S.step=0;return render()}
-  if(t.id==='pay'){t.disabled=true;try{const r=await api('/api/pay',{method:'POST',body:JSON.stringify({plan:S.plan})});location.href=r.url}catch(err){$('perr').textContent=err.message;t.disabled=false}return}
+  if(t.id==='pay'){t.disabled=true;try{const r=await api('/api/pay',{method:'POST',body:JSON.stringify({plan:S.plan})});
+      if(r.url)return location.href=r.url;
+      await refreshMe();modal(`<h2>Подписка оформлена</h2><p class="lead">Это демо-версия, деньги не списываются. На сайте с сервером здесь откроется оплата ЮKassa.</p><div class="acts"><span></span><button class="btn" data-close>Открыть меню</button></div>`);S.step=8;return loadMenu()}
+    catch(err){$('perr').textContent=err.message;t.disabled=false}return}
   if(t.id==='reroll'){S.seed++;return loadMenu()}
   if(t.dataset.dish)return recipe(t.dataset.dish);
   if(t.hasAttribute('data-close'))return close()});
 document.addEventListener('change',e=>{const t=e.target;
-  if(t.dataset.store){const id=t.dataset.store;S.stores=t.checked?[...S.stores,id]:S.stores.filter(x=>x!==id);const y=scrollY;render();scrollTo(0,y);$('st-'+id)?.focus()}
-  if(t.dataset.eq){const id=t.dataset.eq;S.equip=t.checked?[...S.equip,id]:S.equip.filter(x=>x!==id);render();$('eq-'+id)?.focus()}
+  const tog=(k,id)=>{S[k]=t.checked?[...S[k],id]:S[k].filter(x=>x!==id);const y=scrollY;render();scrollTo(0,y);$(t.id)?.focus()};
+  if(t.dataset.store)tog('stores',t.dataset.store);
+  if(t.dataset.eq)tog('equip',t.dataset.eq);
+  if(t.dataset.ban)tog('ban',t.dataset.ban);
+  if(t.dataset.goal){S.goal=t.dataset.goal;render();$(t.id)?.focus()}
   if(t.dataset.got!==undefined){S.got[t.dataset.got]=t.checked;save()}});
-document.addEventListener('input',e=>{if(e.target.id==='budget'){S.budget=+e.target.value;$('bval').textContent=rub(S.budget);$('pday').textContent='≈ '+rub(S.budget/7/S.people)+' в день на человека';save()}});
-document.addEventListener('keydown',e=>{if(e.key==='Escape')return close();if(S.step!==1||!$('modal').hidden||/INPUT/.test(document.activeElement?.tagName))return;
+document.addEventListener('input',e=>{const t=e.target;
+  if(t.id==='budget'){S.budget=+t.value;$('bval').textContent=rub(S.budget);$('pday').textContent='≈ '+rub(S.budget/7/S.people)+' в день на человека';save()}
+  if(t.id==='banText'){S.banText=t.value;const n=deck().length;$('left').textContent=`Подходит ${n} из ${D.length} блюд`;chrome();save()}});
+document.addEventListener('keydown',e=>{if(e.key==='Escape')return close();if(S.step!==3||!$('modal').hidden||/INPUT/.test(document.activeElement?.tagName))return;
   if(e.key==='ArrowRight')vote(true);if(e.key==='ArrowLeft')vote(false)});
 $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
 
 (async function start(){
-  $('view').innerHTML=loading();
-  try{const c=await api('/api/catalog');STORES=c.stores;EQUIP=c.equip;D=c.dishes;PLANS=c.plans}
-  catch(e){$('view').innerHTML='<h2>Сервер недоступен</h2><p class="lead">Попробуйте обновить страницу через минуту.</p>';return}
+  try{const c=await api('/api/catalog');STORES=c.stores;EQUIP=c.equip;D=c.dishes;PLANS=c.plans;BANS=c.bans;GOALS=c.goals;FAST=c.fastBan}
+  catch(e){$('view').innerHTML='<h2>Сервер недоступен</h2><p class="lead">Обновите страницу через минуту.</p>';return}
   DM=Object.fromEntries(D.map(d=>[d.id,d]));EQN=Object.fromEntries(EQUIP.map(e=>[e[0],e[1]]));PH=Object.fromEntries(D.filter(d=>d.photo).map(d=>[d.id,d.photo]));
-  try{Object.assign(S,JSON.parse(localStorage.getItem('sytno-v1'))||{})}catch(e){}
-  S.idx=Math.min(S.idx,D.length);
+  try{Object.assign(S,JSON.parse(localStorage.getItem('kusok-v1'))||{})}catch(e){}
   await refreshMe();
   const paid=new URLSearchParams(location.search).has('paid');
   if(paid){history.replaceState(null,'',location.pathname);
@@ -332,8 +462,8 @@ $('modal').addEventListener('click',e=>{if(e.target.id==='modal')close()});
   if(ME){
     const p=ME.profile||{};
     if(p.stores?.length&&p.equip?.length&&!(S.stores.length&&S.equip.length))Object.assign(S,p);
-    if(S.step>=4||paid||ME.active&&S.stores.length&&S.equip.length)return go(5);
-  }else if(S.step>4)S.step=4;
+    if(S.step>=6||paid||ME.active&&S.stores.length&&S.equip.length)return go(7);
+  }else if(S.step>6)S.step=6;
   render();
 })();
 }

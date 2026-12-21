@@ -4,8 +4,8 @@ const crypto=require('crypto');
 const path=require('path');
 const nodemailer=require('nodemailer');
 const {pool,migrate}=require('./db');
-const {STORES,EQUIP,D,DM,PLANS,PHOTOS,PLAN_INTERVAL}=require('./data');
-const {buildMenu}=require('./menu');
+const {DM,PLANS,PLAN_INTERVAL}=require('./data');
+const {buildMenu,cleanProfile,publicCatalog}=require('./menu');
 
 const PORT=+process.env.PORT||3000;
 const PUBLIC_URL=(process.env.PUBLIC_URL||`http://localhost:${PORT}`).replace(/\/$/,'');
@@ -36,7 +36,7 @@ const mailer=process.env.SMTP_HOST?nodemailer.createTransport({
 async function sendCode(email,code){
   if(!mailer){console.log(`[DEV] Код входа для ${email}: ${code} (SMTP не настроен)`);return}
   await mailer.sendMail({from:process.env.MAIL_FROM||process.env.SMTP_USER,to:email,
-    subject:`Код входа в Сытно: ${code}`,text:`Ваш код входа: ${code}\nОн действует 10 минут. Если вы не запрашивали код, просто проигнорируйте письмо.`});
+    subject:`Код входа в «Ежедневный кусок»: ${code}`,text:`Ваш код входа: ${code}\nОн действует 10 минут. Если вы не запрашивали код, просто проигнорируйте письмо.`});
 }
 
 // ---------- сессии ----------
@@ -61,12 +61,7 @@ const wrap=fn=>(req,res,next)=>Promise.resolve(fn(req,res,next)).catch(next);
 app.use(wrap(auth));
 
 // ---------- каталог (без рецептов) ----------
-app.get('/api/catalog',(req,res)=>{
-  res.json({
-    stores:STORES,equip:EQUIP,plans:PLANS.map(([id,name,price,label,months])=>({id,name,price,label,months:months||null})),
-    dishes:D.map(({id,name,meal,eq,time,col,cost})=>({id,name,meal,eq,time,col,cost,photo:PHOTOS[id]||null}))
-  });
-});
+app.get('/api/catalog',(req,res)=>res.json(publicCatalog()));
 
 // ---------- вход по коду из письма ----------
 const EMAIL_RE=/^[^\s@]{1,64}@[^\s@]{1,190}\.[^\s@]{2,}$/;
@@ -113,13 +108,6 @@ app.get('/api/me',(req,res)=>{
   const u=req.user;res.json({user:{email:u.email,profile:u.profile,subUntil:u.sub_until,active:active(u)}});
 });
 
-const storeIds=new Set(STORES.map(s=>s[0])),eqIds=new Set(EQUIP.map(e=>e[0])),dishIds=new Set(D.map(d=>d.id));
-function cleanProfile(b){
-  const arr=(v,set)=>Array.isArray(v)?[...new Set(v.filter(x=>set.has(x)))]:[];
-  const num=(v,lo,hi,def)=>{v=Math.round(+v);return Number.isFinite(v)?Math.min(hi,Math.max(lo,v)):def};
-  return{stores:arr(b.stores,storeIds),likes:arr(b.likes,dishIds),dis:arr(b.dis,dishIds),equip:arr(b.equip,eqIds),
-    budget:num(b.budget,1000,50000,3000),people:num(b.people,1,8,1)};
-}
 app.put('/api/profile',need,wrap(async(req,res)=>{
   const p=cleanProfile(req.body||{});
   await pool.query(`update users set profile=$1 where id=$2`,[p,req.user.id]);
@@ -180,10 +168,10 @@ app.post('/api/pay',need,wrap(async(req,res)=>{
   const body={
     amount:{value,currency:'RUB'},capture:true,
     confirmation:{type:'redirect',return_url:PUBLIC_URL+'/?paid=1'},
-    description:`Подписка Сытно: ${name}`,
+    description:`Подписка «Ежедневный кусок»: ${name}`,
     metadata:{user_id:String(req.user.id),plan:id}
   };
-  if(YK_RECEIPTS)body.receipt={customer:{email:req.user.email},items:[{description:`Подписка Сытно: ${name}`,quantity:'1.00',
+  if(YK_RECEIPTS)body.receipt={customer:{email:req.user.email},items:[{description:`Подписка «Ежедневный кусок»: ${name}`,quantity:'1.00',
     amount:{value,currency:'RUB'},vat_code:1,payment_mode:'full_payment',payment_subject:'service'}]};
   const p=await yk('/payments',{method:'POST',headers:{'Idempotence-Key':crypto.randomUUID()},body:JSON.stringify(body)});
   await pool.query(`insert into payments(id,user_id,plan,amount,status) values($1,$2,$3,$4,$5)`,[p.id,req.user.id,id,price,p.status]);
@@ -217,7 +205,7 @@ app.use(express.static(path.join(__dirname,'..','public'),{maxAge:'1h'}));
 app.use((err,req,res,next)=>{console.error(err);res.status(500).json({error:'Ошибка сервера'})});
 
 migrate().then(()=>app.listen(PORT,()=>{
-  console.log(`Сытно запущено на порту ${PORT}, адрес ${PUBLIC_URL}`);
+  console.log(`«Ежедневный кусок» запущен на порту ${PORT}, адрес ${PUBLIC_URL}`);
   if(!mailer)console.log('Внимание: SMTP не настроен, коды входа пишутся в лог');
   if(FAKE_PAY)console.log('Внимание: DEV_FAKE_PAY=1, оплата не настоящая');
 }));
